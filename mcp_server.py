@@ -3,11 +3,15 @@ Cursor, or agent.py here) can reason over the enterprise ontology through it.
 
     python mcp_server.py            # stdio
 """
+import os
+
 from mcp.server.mcpserver import MCPServer
 
 from impact import ImpactGraph
 
 graph = ImpactGraph()
+if os.environ.get("EXTRA_TRIPLES"):  # eval only: eval/injection.py adds poisoned source records here
+    graph.g.parse(os.environ["EXTRA_TRIPLES"])
 mcp = MCPServer(
     "change-impact",
     instructions=(

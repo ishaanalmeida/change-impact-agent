@@ -41,6 +41,19 @@ def test_sparql_blocks_federation_and_non_select(g):
     assert "error" in g.sparql("SELECT ?s WHERE { this is not sparql")
 
 
+@pytest.mark.parametrize("update", [
+    "INSERT DATA { fx:x fx:y fx:z }",
+    "PREFIX x: <urn:x> INSERT DATA { fx:x fx:y fx:z }",  # passes the prefix check, must still fail
+    "LOAD <http://example.com/evil.ttl>",
+    "CLEAR ALL",
+    "SELECT * WHERE { ?s ?p ?o } ; DELETE WHERE { ?s ?p ?o }",
+])
+def test_sparql_rejects_every_update_form(g, update):
+    before = len(g.g)
+    assert "error" in g.sparql(update)
+    assert len(g.g) == before
+
+
 def test_unknown_ids_get_a_clear_error(g):
     assert "unknown entity" in g.describe("NOPE-1")["error"]
     assert "unknown entity" in g.change_impact("NOPE-1")["error"]
